@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+ApiKeys.kt
+app/src/main/java/com/example/walkinghero/ApiKeys.java

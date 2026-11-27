@@ -30,9 +30,9 @@ public class MainActivity extends AppCompatActivity {
         btnMainMenu.setOnClickListener(v -> openMenu());
         findViewById(R.id.btnCloseMenu).setOnClickListener(v -> closeMenu());
         menuOverlay.setOnClickListener(v -> closeMenu());
+        setMenuItemClick(R.id.btnWeather, WeatherActivity.class);
         /*
         setMenuItemClick(R.id.btnAchievements, AchievementActivity.class);
-        setMenuItemClick(R.id.btnWeather, WeatherActivity.class);
         setMenuItemClick(R.id.btnHistory, HistoryActivity.class);
         setMenuItemClick(R.id.btnStartRoute, RouteActivity.class);
         setMenuItemClick(R.id.btnSettings, SettingsActivity.class);
