@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/mainContentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <View
+        android:id="@+id/menuOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B3000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnMainMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="32dp"
+        android:contentDescription="Open menu"
+        app:fabCustomSize="64dp"
+        app:srcCompat="@drawable/ic_menu"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/mainMenuGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:constraint_referenced_ids="btnCloseMenu,btnStartRoute,btnAchievements,btnWeather,btnHistory,btnEmpty,btnSettings,btnAccount" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnCloseMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="32dp"
+        android:contentDescription="Close menu"
+        app:fabCustomSize="56dp"
+        app:srcCompat="@drawable/ic_close"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnStartRoute"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="48dp"
+        android:contentDescription="Start route"
+        app:fabCustomSize="68dp"
+        app:srcCompat="@drawable/ic_route"
+        app:layout_constraintBottom_toTopOf="@id/btnCloseMenu"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnAchievements"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Achievements"
+        app:fabCustomSize="56dp"
+        app:srcCompat="@drawable/ic_trophy"
+        app:layout_constraintCircle="@id/btnStartRoute"
+        app:layout_constraintCircleAngle="310"
+        app:layout_constraintCircleRadius="115dp" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnWeather"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Weather"
+        app:fabCustomSize="56dp"
+        app:srcCompat="@drawable/ic_weather"
+        app:layout_constraintCircle="@id/btnStartRoute"
+        app:layout_constraintCircleAngle="235"
+        app:layout_constraintCircleRadius="115dp" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnHistory"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="History"
+        app:fabCustomSize="56dp"
+        app:srcCompat="@drawable/ic_history"
+        app:layout_constraintCircle="@id/btnStartRoute"
+        app:layout_constraintCircleAngle="50"
+        app:layout_constraintCircleRadius="115dp" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnEmpty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Empty"
+        app:fabCustomSize="56dp"
+        app:layout_constraintCircle="@id/btnStartRoute"
+        app:layout_constraintCircleAngle="125"
+        app:layout_constraintCircleRadius="115dp" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnSettings"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="24dp"
+        android:contentDescription="Settings"
+        app:fabCustomSize="48dp"
+        app:srcCompat="@drawable/ic_settings"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnAccount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:contentDescription="Account"
+        app:fabCustomSize="48dp"
+        app:srcCompat="@drawable/ic_account"
+        app:layout_constraintEnd_toEndOf="@id/btnSettings"
+        app:layout_constraintTop_toBottomOf="@id/btnSettings" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
