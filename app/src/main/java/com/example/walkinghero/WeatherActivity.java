@@ -9,6 +9,7 @@ import android.Manifest;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,6 +35,7 @@ public class WeatherActivity extends AppCompatActivity {
     private TextView tvCity, tvTemperature, tvDescription, tvHumidity;
     private ProgressBar progressBar;
     private LocationHelper locationHelper;
+    private ImageView weatherIconImageView;
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 Boolean fineGranted = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
@@ -56,6 +58,7 @@ public class WeatherActivity extends AppCompatActivity {
         tvDescription = findViewById(R.id.tvDescription);
         tvHumidity = findViewById(R.id.tvHumidity);
         progressBar = findViewById(R.id.progressBar);
+        weatherIconImageView = findViewById(R.id.weatherIconImageView);
 
         locationHelper = new LocationHelper(this);
         if (locationHelper.hasLocationPermission()) {
@@ -101,6 +104,8 @@ public class WeatherActivity extends AppCompatActivity {
                             tvTemperature.setText(String.format("Temperature: %.1f°C", temperature));
                             tvDescription.setText("Description: " + description);
                             tvHumidity.setText("Humidity: " + humidity + "%");
+                            weatherIconImageView.setImageResource(WeatherIconMapper.getIconResId(weatherObject.getInt("id")));
+
 
                         } catch (JSONException e) {
                             Log.e(TAG, "JSON parsing error: " + e.getMessage());
