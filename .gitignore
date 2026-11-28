@@ -15,3 +15,5 @@
 local.properties
 ApiKeys.kt
 app/src/main/java/com/example/walkinghero/ApiKeys.java
+secrets.properties
+local.defaults.properties

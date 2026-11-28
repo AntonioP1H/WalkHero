@@ -13,6 +13,10 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.gms.tasks.CancellationTokenSource;
 
+import android.os.Looper;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+
 public class LocationHelper {
     public interface LocationCallback {
         void onLocationResult(double latitude, double longitude);
@@ -21,6 +25,7 @@ public class LocationHelper {
     private final Context appContext;
     private final FusedLocationProviderClient fusedLocationClient;
     private CancellationTokenSource cancellationTokenSource;
+    private com.google.android.gms.location.LocationCallback liveUpdatesCallback;
 
     public LocationHelper(@NonNull Context context) {
         this.appContext = context.getApplicationContext();
@@ -58,11 +63,45 @@ public class LocationHelper {
                 callback.onLocationError("Location error: " + e.getMessage())
         );
     }
+    @SuppressWarnings("MissingPermission")
+    public void startLocationUpdates(@NonNull LocationCallback callback) {
+        if (!hasLocationPermission()) {
+            callback.onLocationError("Location permission not granted");
+            return;
+        }
+        stopLocationUpdates();
+        LocationRequest request = new LocationRequest.Builder(
+                        Priority.PRIORITY_HIGH_ACCURACY, 5000L)
+                        .setMinUpdateIntervalMillis(2000L).build();
+        liveUpdatesCallback =
+                new com.google.android.gms.location.LocationCallback() {
+                    @Override
+                    public void onLocationResult(@NonNull LocationResult result) {
+                        Location location = result.getLastLocation();
+                        if (location != null) {
+                            callback.onLocationResult(location.getLatitude(),
+                                    location.getLongitude());
+                        }
+                    }
+                };
+
+        fusedLocationClient.requestLocationUpdates(request,liveUpdatesCallback,
+                Looper.getMainLooper()).addOnFailureListener(e ->
+                callback.onLocationError("Location update error: " + e.getMessage())
+        );
+    }
+    public void stopLocationUpdates() {
+        if (liveUpdatesCallback != null) {
+            fusedLocationClient.removeLocationUpdates(liveUpdatesCallback);
+            liveUpdatesCallback = null;
+        }
+    }
 
     public void cancel() {
         if (cancellationTokenSource != null) {
             cancellationTokenSource.cancel();
             cancellationTokenSource = null;
         }
+        stopLocationUpdates();
     }
 }
