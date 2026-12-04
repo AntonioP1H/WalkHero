@@ -76,8 +76,8 @@ public class MainActivity extends AppCompatActivity
             menuOverlay.setOnClickListener(v -> closeMenu());
         }
         setMenuItemClick(R.id.btnWeather, WeatherActivity.class);
-        /*
         setMenuItemClick(R.id.btnAchievements, AchievementActivity.class);
+        /*
         setMenuItemClick(R.id.btnHistory, HistoryActivity.class);
         setMenuItemClick(R.id.btnStartRoute, RouteActivity.class);
         setMenuItemClick(R.id.btnSettings, SettingsActivity.class);
@@ -141,7 +141,7 @@ public class MainActivity extends AppCompatActivity
                                 googleMap.animateCamera(
                                         CameraUpdateFactory.newLatLngZoom(
                                                 currentLocation,
-                                                16f
+                                                30f
                                         )
                                 );
                             }
