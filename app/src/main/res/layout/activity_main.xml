@@ -15,6 +15,83 @@
             android:name="com.google.android.gms.maps.SupportMapFragment"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/debugControls"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:background="#EEFFFFFF"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="DEBUG MOVEMENT"
+                android:textStyle="bold"
+                android:textColor="#222222"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnUp"
+                android:layout_width="55dp"
+                android:layout_height="50dp"
+                android:text="↑" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnLeft"
+                    android:layout_width="55dp"
+                    android:layout_height="50dp"
+                    android:text="←" />
+
+                <Button
+                    android:id="@+id/btnRight"
+                    android:layout_width="55dp"
+                    android:layout_height="50dp"
+                    android:text="→" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnDown"
+                android:layout_width="55dp"
+                android:layout_height="50dp"
+                android:text="↓" />
+
+            <TextView
+                android:id="@+id/txtDebugPosition"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lat: --, Lng: --"
+                android:textSize="11sp"
+                android:textColor="#555555"
+                android:layout_marginTop="8dp" />
+            <TextView
+                android:id="@+id/txtDistance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="100dp"
+                android:padding="12dp"
+                android:background="#EEFFFFFF"
+                android:text="Distance: 0.00 km"
+                android:textColor="#222222"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:elevation="6dp" />
+
+
+        </LinearLayout>
+
     </FrameLayout>
 
     <View

@@ -11,6 +11,8 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -27,12 +29,15 @@ import com.google.android.gms.maps.model.LatLng;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.Locale;
+
 public class MainActivity extends AppCompatActivity
         implements OnMapReadyCallback {
     private static final String TAG = "MainActivity";
     private FrameLayout mainContentContainer;
     private View menuOverlay;
     private FloatingActionButton btnMainMenu;
+    private FloatingActionButton btnStartRoute;
     private Group mainMenuGroup;
     private LocationHelper locationHelper;
     private GoogleMap googleMap;
@@ -57,6 +62,19 @@ public class MainActivity extends AppCompatActivity
                     }
             );
 
+    private TrackRecorder trackRecorder;
+    private TrackMapRenderer trackRenderer;
+    private DebugLocationController debugController;
+    private LatLng simulatedPosition;
+    private static final LatLng DEBUG_START =
+            new LatLng(44.856480, 24.869182);
+    private boolean debugMode = true;
+
+    private TextView txtDebugPosition;
+    private TextView txtDistance;
+
+    private boolean isTracking = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -65,6 +83,7 @@ public class MainActivity extends AppCompatActivity
         menuOverlay = findViewById(R.id.menuOverlay);
         btnMainMenu = findViewById(R.id.btnMainMenu);
         mainMenuGroup = findViewById(R.id.mainMenuGroup);
+        btnStartRoute = findViewById(R.id.btnStartRoute);
         if (btnMainMenu != null) {
             btnMainMenu.setOnClickListener(v -> openMenu());
         }
@@ -77,6 +96,7 @@ public class MainActivity extends AppCompatActivity
         }
         setMenuItemClick(R.id.btnWeather, WeatherActivity.class);
         setMenuItemClick(R.id.btnAchievements, AchievementActivity.class);
+        btnStartRoute.setOnClickListener(v -> onToggleTracking());
         /*
         setMenuItemClick(R.id.btnHistory, HistoryActivity.class);
         setMenuItemClick(R.id.btnStartRoute, RouteActivity.class);
@@ -98,16 +118,69 @@ public class MainActivity extends AppCompatActivity
                     Manifest.permission.ACCESS_COARSE_LOCATION
             });
         }
+
+        trackRecorder = new TrackRecorder();
+
+        debugController = new DebugLocationController();
+
+        simulatedPosition = DEBUG_START;
+
+        txtDebugPosition = findViewById(R.id.txtDebugPosition);
+        txtDistance = findViewById(R.id.txtDistance);
+
+        View debugControls = findViewById(R.id.debugControls);
+
+        if (debugControls != null) {
+            debugControls.setVisibility(
+                    debugMode ? View.VISIBLE : View.GONE
+            );
+        }
+        bindDebugButton(
+                R.id.btnUp,
+                DebugLocationController.Direction.NORTH
+        );
+        bindDebugButton(
+                R.id.btnDown,
+                DebugLocationController.Direction.SOUTH
+        );
+        bindDebugButton(
+                R.id.btnLeft,
+                DebugLocationController.Direction.WEST
+        );
+        bindDebugButton(
+                R.id.btnRight,
+                DebugLocationController.Direction.EAST
+        );
     }
+
+    private void onToggleTracking() {
+        toggleTracking();
+        closeMenu();
+    }
+
     @Override
     public void onMapReady(@NonNull GoogleMap map) {
         googleMap = map;
+        trackRenderer = new TrackMapRenderer(googleMap);
         googleMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
         googleMap.getUiSettings().setZoomControlsEnabled(true);
         googleMap.getUiSettings().setMyLocationButtonEnabled(true);
         enableMyLocation();
-        if (pendingLocation != null) {
-            googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pendingLocation, 16f));
+        if (debugMode) {
+            simulatedPosition = DEBUG_START;
+            googleMap.moveCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                            DEBUG_START,
+                            18f
+                    )
+            );
+        } else if (pendingLocation != null) {
+            googleMap.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                            pendingLocation,
+                            16f
+                    )
+            );
         } else {
             requestLocation();
         }
@@ -137,11 +210,11 @@ public class MainActivity extends AppCompatActivity
                         LatLng currentLocation = new LatLng(latitude, longitude);
                         runOnUiThread(() -> {
                             pendingLocation = currentLocation;
-                            if (googleMap != null) {
+                            if (googleMap != null && !debugMode) {
                                 googleMap.animateCamera(
                                         CameraUpdateFactory.newLatLngZoom(
                                                 currentLocation,
-                                                30f
+                                                17f
                                         )
                                 );
                             }
@@ -238,5 +311,154 @@ public class MainActivity extends AppCompatActivity
     protected void onDestroy() {
         super.onDestroy();
         if (locationHelper != null) {locationHelper.cancel();}
+    }
+
+    private void toggleTracking() {
+        if (!trackRecorder.isRecording()) {
+            if (googleMap == null || trackRenderer == null) {
+                Toast.makeText(
+                        this,
+                        "Map is not ready yet",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+            trackRenderer.clearTrack();
+            trackRecorder.start();
+            isTracking = true;
+            if (debugMode) {
+                simulatedPosition = DEBUG_START;
+                trackRecorder.addPoint(simulatedPosition);
+                googleMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                                simulatedPosition,
+                                18f
+                        )
+                );
+                updateTrackDisplay();
+                Toast.makeText(
+                        this,
+                        "Debug tracking started",
+                        Toast.LENGTH_SHORT
+                ).show();
+            } else {
+                if (locationHelper == null ||
+                        !locationHelper.hasLocationPermission()) {
+                    trackRecorder.stop();
+                    isTracking = false;
+                    Toast.makeText(
+                            this,
+                            "Location permission required",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    return;
+                }
+                locationHelper.startLocationUpdates(
+                        new LocationHelper.LocationCallback() {
+                            @Override
+                            public void onLocationResult(
+                                    double latitude,
+                                    double longitude) {
+                                LatLng position = new LatLng(
+                                        latitude,
+                                        longitude
+                                );
+                                runOnUiThread(() -> {
+                                    if (!trackRecorder.isRecording()) {
+                                        return;
+                                    }
+                                    if (trackRecorder.addPoint(position)) {
+                                        updateTrackDisplay();
+                                        googleMap.animateCamera(
+                                                CameraUpdateFactory.newLatLng(position)
+                                        );
+                                    }
+                                });
+                            }
+                            @Override
+                            public void onLocationError(String message) {
+                                runOnUiThread(() ->
+                                        Toast.makeText(
+                                                MainActivity.this,
+                                                message,
+                                                Toast.LENGTH_SHORT
+                                        ).show()
+                                );
+                            }
+                        }
+                );
+            }
+        } else {
+            trackRecorder.stop();
+            isTracking = false;
+            if (!debugMode && locationHelper != null) {
+                locationHelper.stopLocationUpdates();
+            }
+            Toast.makeText(
+                    this,
+                    "Tracking stopped",
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
+    }
+    private void moveDebugLocation(
+            DebugLocationController.Direction direction) {
+        if (!debugMode ||
+                trackRecorder == null ||
+                !trackRecorder.isRecording() ||
+                debugController == null ||
+                simulatedPosition == null) {
+            return;
+        }
+        simulatedPosition = debugController.move(
+                simulatedPosition,
+                direction,
+                5.0
+        );
+        boolean added = trackRecorder.addPoint(simulatedPosition);
+        if (added) {
+            updateTrackDisplay();
+            if (googleMap != null) {
+                googleMap.animateCamera(
+                        CameraUpdateFactory.newLatLng(simulatedPosition)
+                );
+            }
+        }
+        if (txtDebugPosition != null) {
+            txtDebugPosition.setText(String.format(
+                    Locale.US,
+                    "Lat: %.6f\nLng: %.6f",
+                    simulatedPosition.latitude,
+                    simulatedPosition.longitude
+            ));
+        }
+    }
+    private void updateTrackDisplay() {
+        if (trackRecorder == null || trackRenderer == null) {
+            return;
+        }
+        trackRenderer.updateTrack(
+                trackRecorder.getPoints()
+        );
+        if (txtDistance != null) {
+            double distanceKm = trackRecorder.getDistanceKm();
+            txtDistance.setText(String.format(
+                    Locale.getDefault(),
+                    "Distance: %.2f km",
+                    distanceKm
+            ));
+        }
+    }
+    private void bindDebugButton(
+            int buttonId,
+            DebugLocationController.Direction direction) {
+        View button = findViewById(buttonId);
+        if (button == null) {
+            Log.e(TAG, "Debug button missing: " + buttonId);
+            return;
+        }
+        button.setOnClickListener(v ->
+                moveDebugLocation(direction)
+        );
     }
 }
