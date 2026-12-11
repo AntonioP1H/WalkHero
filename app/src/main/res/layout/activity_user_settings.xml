@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".UserSettingsActivity">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:padding="24dp">
+    <TextView
+        android:id="@+id/textKm"
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        android:text="Distance measurement: "
+        tools:layout_editor_absoluteX="8dp"
+        tools:layout_editor_absoluteY="10dp" />
+
+        <TextView
+            android:id="@+id/textKmShow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Km"
+            tools:layout_editor_absoluteX="326dp"
+            tools:layout_editor_absoluteY="15dp" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

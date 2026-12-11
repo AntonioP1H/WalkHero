@@ -67,6 +67,10 @@ public class TrackRecorder {
     public double getDistanceKm() {
         return distanceMeters / 1000.0;
     }
+
+    public double getDistanceMiles() {
+        return distanceMeters / 1609.34;
+    }
     public boolean addGpsLocation(Location location) {
         if (location == null || !recording) {
             return false;

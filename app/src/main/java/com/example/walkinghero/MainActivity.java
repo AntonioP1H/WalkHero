@@ -97,10 +97,10 @@ public class MainActivity extends AppCompatActivity
         setMenuItemClick(R.id.btnWeather, WeatherActivity.class);
         setMenuItemClick(R.id.btnAchievements, AchievementActivity.class);
         btnStartRoute.setOnClickListener(v -> onToggleTracking());
+        setMenuItemClick(R.id.btnSettings, UserSettingsActivity.class);
         /*
         setMenuItemClick(R.id.btnHistory, HistoryActivity.class);
         setMenuItemClick(R.id.btnStartRoute, RouteActivity.class);
-        setMenuItemClick(R.id.btnSettings, SettingsActivity.class);
         setMenuItemClick(R.id.btnAccount, AccountActivity.class);
         */
         locationHelper = new LocationHelper(this);
@@ -433,6 +433,12 @@ public class MainActivity extends AppCompatActivity
             ));
         }
     }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateTrackDisplay();
+    }
+
     private void updateTrackDisplay() {
         if (trackRecorder == null || trackRenderer == null) {
             return;
@@ -441,12 +447,22 @@ public class MainActivity extends AppCompatActivity
                 trackRecorder.getPoints()
         );
         if (txtDistance != null) {
-            double distanceKm = trackRecorder.getDistanceKm();
-            txtDistance.setText(String.format(
-                    Locale.getDefault(),
-                    "Distance: %.2f km",
-                    distanceKm
-            ));
+            boolean isKm = UserSettingsActivity.isKm(this);
+            if (!isKm) {
+                double distanceMiles = trackRecorder.getDistanceMiles();
+                txtDistance.setText(String.format(
+                        Locale.getDefault(),
+                        "Distance: %.2f miles",
+                        distanceMiles
+                ));
+            } else {
+                double distanceKm = trackRecorder.getDistanceKm();
+                txtDistance.setText(String.format(
+                        Locale.getDefault(),
+                        "Distance: %.2f km",
+                        distanceKm
+                ));
+            }
         }
     }
     private void bindDebugButton(
