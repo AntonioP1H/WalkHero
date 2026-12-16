@@ -16,3 +16,4 @@ ApiKeys.kt
 app/src/main/java/com/example/walkinghero/ApiKeys.java
 /secrets.properties
 local.defaults.properties
+app/google-services.json

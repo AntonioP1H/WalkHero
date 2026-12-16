@@ -23,19 +23,20 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Locale;
+
 public class WeatherActivity extends AppCompatActivity {
 
     private static final String TAG = "WeatherApp";
     // Replace with your actual OpenWeather API Key
     private static final String API_KEY = ApiKeys.WEATHER_API_KEY;
-    // Example coordinates for a city (e.g., London)
-    //private static final double LATITUDE = 51.5074;
-    //private static final double LONGITUDE = 0.1278;
 
     private TextView tvCity, tvTemperature, tvDescription, tvHumidity;
     private ProgressBar progressBar;
     private LocationHelper locationHelper;
     private ImageView weatherIconImageView;
+    private Double currentTempCelsius = null;
+
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 Boolean fineGranted = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
@@ -71,13 +72,28 @@ public class WeatherActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (currentTempCelsius != null) {
+            displayTemperature(currentTempCelsius);
+        }
+    }
+
+    private void displayTemperature(double tempCelsius) {
+        if (tvTemperature == null) return;
+        boolean isCelsius = UserSettingsActivity.isCelsius(this);
+        if (isCelsius) {
+            tvTemperature.setText(String.format(Locale.getDefault(), "Temperature: %.1f°C", tempCelsius));
+        } else {
+            double tempFahrenheit = (tempCelsius * 9.0 / 5.0) + 32.0;
+            tvTemperature.setText(String.format(Locale.getDefault(), "Temperature: %.1f°F", tempFahrenheit));
+        }
+    }
+
     private void fetchWeatherData(double LATITUDE, double LONGITUDE) {
         progressBar.setVisibility(View.VISIBLE); // Show progress bar
 
-        // Construct the URL for current weather data
-        // Using latitude and longitude is recommended by OpenWeatherMap for more precise location.
-        // You can also use 'q=CityName' for city-based search.
-        // 'units=metric' for Celsius, 'units=imperial' for Fahrenheit.
         String url = "https://api.openweathermap.org/data/2.5/weather?" +
                 "lat=" + LATITUDE + "&lon=" + LONGITUDE +
                 "&units=metric&appid=" + API_KEY;
@@ -92,7 +108,7 @@ public class WeatherActivity extends AppCompatActivity {
                             String cityName = response.getString("name");
 
                             JSONObject main = response.getJSONObject("main");
-                            double temperature = main.getDouble("temp");
+                            currentTempCelsius = main.getDouble("temp");
                             int humidity = main.getInt("humidity");
 
                             JSONArray weatherArray = response.getJSONArray("weather");
@@ -101,11 +117,10 @@ public class WeatherActivity extends AppCompatActivity {
 
                             // Update UI
                             tvCity.setText("City: " + cityName);
-                            tvTemperature.setText(String.format("Temperature: %.1f°C", temperature));
+                            displayTemperature(currentTempCelsius);
                             tvDescription.setText("Description: " + description);
                             tvHumidity.setText("Humidity: " + humidity + "%");
                             weatherIconImageView.setImageResource(WeatherIconMapper.getIconResId(weatherObject.getInt("id")));
-
 
                         } catch (JSONException e) {
                             Log.e(TAG, "JSON parsing error: " + e.getMessage());
@@ -133,6 +148,7 @@ public class WeatherActivity extends AppCompatActivity {
         // Add the request to the RequestQueue
         AppController.getInstance().addToRequestQueue(jsonObjectRequest);
     }
+
     private void requestLocation() {
         locationHelper.getCurrentLocation(new LocationHelper.LocationCallback() {
             @Override
