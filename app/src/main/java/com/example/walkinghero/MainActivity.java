@@ -31,6 +31,13 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.Locale;
 
+import android.view.Menu;
+import android.view.MenuItem;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 public class MainActivity extends AppCompatActivity
         implements OnMapReadyCallback {
     private static final String TAG = "MainActivity";
@@ -44,6 +51,10 @@ public class MainActivity extends AppCompatActivity
     private LatLng pendingLocation;
     private boolean locationRequestStarted = false;
     private boolean liveTrackingStarted = false;
+
+    private FirebaseFirestore db;
+    private boolean isAdmin = false;
+
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.RequestMultiplePermissions(),
@@ -68,7 +79,7 @@ public class MainActivity extends AppCompatActivity
     private LatLng simulatedPosition;
     private static final LatLng DEBUG_START =
             new LatLng(44.856480, 24.869182);
-    private boolean debugMode = true;
+    private boolean debugMode = false;
 
     private TextView txtDebugPosition;
     private TextView txtDistance;
@@ -120,6 +131,10 @@ public class MainActivity extends AppCompatActivity
         }
 
         trackRecorder = new TrackRecorder();
+
+        db = FirebaseFirestore.getInstance();
+        loadAdminStatus();
+        if(isAdmin) debugMode = true;
 
         debugController = new DebugLocationController();
 
@@ -311,6 +326,37 @@ public class MainActivity extends AppCompatActivity
     protected void onDestroy() {
         super.onDestroy();
         if (locationHelper != null) {locationHelper.cancel();}
+    }
+
+    private void loadAdminStatus() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        isAdmin = false;
+        invalidateOptionsMenu();
+        if (user == null) {
+            finish();
+            return;
+        }
+        db.collection("users")
+                .document(user.getUid())
+                .get()
+                .addOnSuccessListener(document -> {
+                    if (document.exists()) {
+                        Boolean admin = document.getBoolean("isAdmin");
+                        isAdmin = Boolean.TRUE.equals(admin);
+                    } else {
+                        isAdmin = false;
+                    }
+                    invalidateOptionsMenu();
+                })
+                .addOnFailureListener(e -> {
+                    isAdmin = false;
+                    invalidateOptionsMenu();
+                    Toast.makeText(
+                            this,
+                            "Could not verify permissions",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                });
     }
 
     private void toggleTracking() {

@@ -1,9 +1,34 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.WalkingHero" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+
+    <style name="Base.Theme.WalkingHero"
+        parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- Primary: Purple -->
+        <item name="colorPrimary">#662E9B</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#662E9B</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+
+        <!-- Secondary -->
+        <item name="colorSecondary">#56624A</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#DAE7CB</item>
+        <item name="colorOnSecondaryContainer">#151E0D</item>
+
+        <!-- Background / Surface -->
+        <item name="colorSurface">#F8FAF3</item>
+        <item name="colorOnSurface">#191D16</item>
+        <item name="colorSurfaceVariant">#E1E4D9</item>
+        <item name="colorOnSurfaceVariant">#44483E</item>
+
+        <!-- Other -->
+        <item name="colorOutline">#74796C</item>
+        <item name="colorError">#BA1A1A</item>
+        <item name="colorOnError">#FFFFFF</item>
+
     </style>
 
-    <style name="Theme.WalkingHero" parent="Base.Theme.WalkingHero" />
+    <style name="Theme.WalkingHero"
+        parent="Base.Theme.WalkingHero" />
+
 </resources>

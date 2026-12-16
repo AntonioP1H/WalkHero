@@ -130,6 +130,7 @@ public class LoginActivity extends AppCompatActivity {
                                 String userId = user.getUid();
                                 Map<String, Object> userData = new HashMap<>();
                                 userData.put("email", email);
+                                userData.put("isAdmin", true);
                                 userData.put("timestamp", FieldValue.serverTimestamp());
 
                                 db.collection("users").document(userId)

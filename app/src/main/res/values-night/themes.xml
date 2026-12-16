@@ -1,7 +1,34 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.WalkingHero" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+<resources>
+
+    <style name="Base.Theme.WalkingHero"
+        parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- Primary: Light Green -->
+        <item name="colorPrimary">#53257E</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimaryContainer">#7A38BC</item>
+        <item name="colorOnPrimaryContainer">#000000</item>
+
+        <!-- Secondary -->
+        <item name="colorSecondary">#BECBAD</item>
+        <item name="colorOnSecondary">#293321</item>
+        <item name="colorSecondaryContainer">#3F4A35</item>
+        <item name="colorOnSecondaryContainer">#DAE7CB</item>
+
+        <!-- Background / Surface -->
+        <item name="colorSurface">#141218</item>
+        <item name="colorOnSurface">#E2E4DA</item>
+        <item name="colorSurfaceVariant">#353040</item>
+        <item name="colorOnSurfaceVariant">#C4C8BA</item>
+
+        <!-- Other -->
+        <item name="colorOutline">#8E9283</item>
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#690005</item>
+
     </style>
+
+    <style name="Theme.WalkingHero"
+        parent="Base.Theme.WalkingHero" />
+
 </resources>

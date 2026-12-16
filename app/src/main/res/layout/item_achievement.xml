@@ -35,7 +35,7 @@
             android:text="Speedy"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#222222" />
+            android:textColor="?attr/colorOnSurface" />
 
         <TextView
             android:id="@+id/achievementDescription"
@@ -44,7 +44,7 @@
             android:layout_marginTop="3dp"
             android:text="Maintain a running pace faster than average."
             android:textSize="13sp"
-            android:textColor="#777777" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <!-- Tier label -->
         <TextView
